@@ -18,7 +18,6 @@ router.get("/payments/:uid", async (req, res) => {
 
 router.post("/payments", async (req, res) => {
   try {
-    console.log(req.body);
     const payment = await addPayment(req.body);
     if (!payment) {
       res.send({ result: 500 });

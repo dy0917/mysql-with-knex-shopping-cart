@@ -21,6 +21,10 @@ Product.init(
       allowNull: false,
       required: true,
     },
+    status: {
+      type: DataTypes.ENUM("not available", "available"),
+      allowNull: false,
+    },
     imageUrl: {
       type: DataTypes.STRING,
     },

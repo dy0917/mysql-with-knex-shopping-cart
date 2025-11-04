@@ -13,7 +13,6 @@ const addPayment = async ({ userId, products }) => {
 };
 
 const getPyamentByUId = async (userId) => {
-  console.log(userId);
   return await getPaymentsByUserIdFromDB(userId);
 };
 module.exports = {

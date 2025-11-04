@@ -25,8 +25,6 @@ const register = async (userBody) => {
   return user;
 };
 
-const getAccessToken = async ({ refreshToken }) => {};
-
 const login = async ({ emailId, password }) => {
   const user = await checkPassword({ emailId, password });
   const accessToken = await jwt.sign(user, privateKey, { expiresIn: "3h" });
