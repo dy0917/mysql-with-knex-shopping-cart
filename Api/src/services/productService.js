@@ -1,9 +1,12 @@
 let { Product } = require("../models"); //matches index.js
 
-const products = [];
-
 const getProducts = async () => {
-  const products = await Product.findAll({});
+  const products = await Product.findAll({
+    where: {
+      status: "available",
+    },
+  });
+  console.log("products", products);
   return products;
 };
 

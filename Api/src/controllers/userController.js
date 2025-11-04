@@ -23,7 +23,6 @@ const checkPassword = async ({ emailId, password }) => {
   const targetUser = await getUserByEmail(emailId);
   if (!targetUser) return undefined;
   const result = await bcrypt.compare(password, targetUser.password);
-  console.log("result", result);
   if (result) {
     const users = await getAllUsers({ emailId });
     return users[0];
