@@ -6,6 +6,7 @@ import Product from "./pages/Product";
 import Payments from "./pages/Payments";
 import Payment from "./pages/Payment";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Cart from "./pages/cart";
 
 const AppRouter = () => {
@@ -15,6 +16,7 @@ const AppRouter = () => {
       <Routes>
         <Route path="/" element={<Products />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/products/:productId" element={<Product />} />
           <Route path="/orders" element={<Payments />} />

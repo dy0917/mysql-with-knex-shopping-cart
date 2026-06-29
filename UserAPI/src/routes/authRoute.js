@@ -6,6 +6,7 @@ const {
   refreshTokenMiddleWare,
 } = require("../middlware/authMiddleware");
 
+
 router.get("/me", authMiddleWare, async (req, res) => {
   console.log("req.loginUser", req.loginUser);
   res.send(req.loginUser);
@@ -16,9 +17,9 @@ router.get("/accessToken", refreshTokenMiddleWare);
 router.post("/create", async (req, res) => {
   const user = await register(req.body);
   if (!user) {
-    res.status(404).send("User existed");
+    return res.status(404).send("User existed");
   }
-  res.status(200).send(user);
+  return res.status(200).send(user);
 });
 
 router.post("/login", async (req, res) => {

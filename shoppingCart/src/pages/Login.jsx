@@ -1,20 +1,16 @@
 import React, { useContext } from "react";
-import { useNavigate } from "react-router";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router";
 import {
-  Avatar,
   Button,
   CssBaseline,
   TextField,
-  FormControlLabel,
-  Checkbox,
   Link,
-  Paper,
-  Box,
   Grid,
   Typography,
   Container,
   Alert,
 } from "@mui/material";
+import { useForm, Controller } from "react-hook-form";
 import { AuthContext } from "../contexts/AuthContext";
 import { loginRequest } from "../API/authAPI";
 
@@ -61,22 +57,20 @@ const classes = {
 
 export default function Login(props) {
   const { auth, authDispatch } = useContext(AuthContext);
-  const [account, setAccount] = React.useState({ emailId: "", password: "" });
   const [error, setError] = React.useState();
-
+  const location = useLocation();
   const navigate = useNavigate();
-  const handelAccount = (property, event) => {
-    const accountCopy = { ...account };
-    accountCopy[property] = event.target.value;
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    defaultValues: { emailId: "", password: "" },
+  });
 
-    setAccount(accountCopy);
-  };
-
-  const handelLogin = async (e) => {
-    e.preventDefault();
+  const handelLogin = async (data) => {
     try {
-      const result = await loginRequest(account);
-      console.log("called");
+      const result = await loginRequest(data);
       authDispatch({ type: "logined", payload: result });
       navigate("/");
     } catch (e) {
@@ -94,59 +88,79 @@ export default function Login(props) {
             <Typography component="h1" variant="h5">
               Sign in
             </Typography>
-            <form className={classes.form} noValidate>
-              <TextField
-                onChange={(event) => handelAccount("emailId", event)}
-                variant="outlined"
-                margin="normal"
-                required
-                fullWidth
-                id="emailId"
-                label="Username"
-                name="username"
-                autoFocus
+            <form className={classes.form} noValidate onSubmit={handleSubmit(handelLogin)}>
+              <Controller
+                name="emailId"
+                control={control}
+                rules={{
+                  required: "Email is required",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Enter a valid email address",
+                  },
+                }}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    variant="outlined"
+                    margin="normal"
+                    required
+                    fullWidth
+                    id="emailId"
+                    label="Email"
+                    autoFocus
+                    error={Boolean(errors.emailId)}
+                    helperText={errors.emailId?.message}
+                  />
+                )}
               />
-              <TextField
-                onChange={(event) => handelAccount("password", event)}
-                variant="outlined"
-                margin="normal"
-                required
-                fullWidth
+              <Controller
                 name="password"
-                label="Password"
-                type="password"
-                id="password"
-                autoComplete="current-password"
+                control={control}
+                rules={{ required: "Password is required" }}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    variant="outlined"
+                    margin="normal"
+                    required
+                    fullWidth
+                    name="password"
+                    label="Password"
+                    type="password"
+                    id="password"
+                    autoComplete="current-password"
+                    error={Boolean(errors.password)}
+                    helperText={errors.password?.message}
+                  />
+                )}
               />
+              {location.state?.message && (
+                <Alert severity="success" sx={{ mb: 2 }}>
+                  {location.state.message}
+                </Alert>
+              )}
               {error && (
                 <>
                   <Alert severity="error">{error}</Alert>
                 </>
               )}
-              {/* <FormControlLabel
-                control={<Checkbox value="remember" color="primary" />}
-                label="Remember me"
-              /> */}
               <Button
                 type="submit"
                 fullWidth
                 variant="contained"
                 color="primary"
                 className={classes.submit}
-                onClick={handelLogin}
               >
                 Sign In
               </Button>
               <Grid container>
                 <Grid item>
-                  <Link href="#" variant="body2">
+                  <Link component={RouterLink} to="/register" variant="body2">
                     {"Don't have an account? Sign Up"}
                   </Link>
                 </Grid>
               </Grid>
-              {/* <Box mt={5}>
-                <Copyright />
-              </Box> */}
             </form>
           </div>
         </Grid>
