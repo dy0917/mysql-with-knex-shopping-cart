@@ -63,6 +63,16 @@ export const loginRequest = async ({ emailId, password }) => {
   return result.data;
 };
 
+export const registerRequest = async ({ firstName, lastName, emailId, password }) => {
+  const result = await authApi.post("/create", {
+    firstName,
+    lastName,
+    emailId,
+    password,
+  });
+  return result.data;
+};
+
 export const getLoginedUser = async () => {
   const result = await authApi.get("/me");
   return result.data;
