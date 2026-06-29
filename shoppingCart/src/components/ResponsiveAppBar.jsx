@@ -188,7 +188,7 @@ function ResponsiveAppBar() {
                 horizontal: "right",
               }}
               open={Boolean(anchorElUser)}
-              onClose={()=>{}}
+              onClose={handleCloseUserMenu}
             > 
               {settings.map((setting) => (
                 <MenuItem
