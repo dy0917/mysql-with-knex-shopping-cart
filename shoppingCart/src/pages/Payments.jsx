@@ -1,12 +1,11 @@
-import { useContext, useState, useEffect } from "react";
-import { useNavigate, Navigate } from "react-router";
+import { useContext, useEffect } from "react";
+import { useNavigate } from "react-router";
 import * as React from "react";
-import { ProductsContext } from "../contexts/ProductsContext";
+import { AuthContext } from "../contexts/AuthContext";
 
-import { DataGrid, GRID_STRING_COL_DEF } from "@mui/x-data-grid";
-import { CartContext } from "../contexts/CartContext";
+import { DataGrid } from "@mui/x-data-grid";
 import { PaymentsContext } from "../contexts/PaymentsContext";
-import { Button, Container, Grid } from "@mui/material";
+import { Container } from "@mui/material";
 import axios from "axios";
 
 function ItemCell(props) {
@@ -30,18 +29,22 @@ const columns = [
 
 export default function Payments() {
   const navigate = useNavigate();
+  const { auth } = useContext(AuthContext);
   const { paymentsState, paymentDispatch } = useContext(PaymentsContext);
   const handleEvent = (params) => {
-
     navigate(`/orders/${params.row.id}`);
   };
   useEffect(() => {
     const loadPayments = async () => {
-      const payments = await axios.get("http://localhost:3000/api/payments/1");
+      const userId = auth?.id;
+      if (!userId) {
+        return;
+      }
+      const payments = await axios.get(`http://localhost:3000/api/payments/${userId}`);
       paymentDispatch({ type: "setPayments", payload: payments.data });
     };
     loadPayments();
-  }, []);
+  }, [auth]);
 
   return (
     <Container>

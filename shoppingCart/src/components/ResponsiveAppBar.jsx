@@ -19,8 +19,16 @@ import { NavLink, Link } from "react-router";
 import { CartContext } from "../contexts/CartContext";
 import { AuthContext } from "../contexts/AuthContext";
 
-const pages = ["Products", "Pricing", "Blog"];
-const settings = ["Profile", "Account", "Dashboard", "Logout"];
+const pages = [
+  { label: "Products", to: "/" },
+  { label: "Dashboard", to: "/dashboard" },
+  { label: "Profile", to: "/profile" },
+];
+const settings = [
+  { label: "Profile", to: "/profile" },
+  { label: "Dashboard", to: "/dashboard" },
+  { label: "Logout", to: null },
+];
 
 function ResponsiveAppBar() {
   const [anchorElNav, setAnchorElNav] = useState();
@@ -40,10 +48,7 @@ function ResponsiveAppBar() {
     setAnchorElNav(null);
   };
 
-  const handleCloseUserMenu = (e) => {
-    if (e.target.textContent == "Logout") {
-      authDispatch({ type: "logout" });
-    }
+  const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
 
@@ -98,8 +103,13 @@ function ResponsiveAppBar() {
               sx={{ display: { xs: "block", md: "none" } }}
             >
               {pages.map((page) => (
-                <MenuItem key={page} onClick={handleCloseNavMenu}>
-                  <Typography sx={{ textAlign: "center" }}>{page}</Typography>
+                <MenuItem
+                  key={page.to}
+                  component={Link}
+                  to={page.to}
+                  onClick={handleCloseNavMenu}
+                >
+                  <Typography sx={{ textAlign: "center" }}>{page.label}</Typography>
                 </MenuItem>
               ))}
             </Menu>
@@ -124,13 +134,29 @@ function ResponsiveAppBar() {
             LOGO
           </Typography>
           <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
+            {pages.map((page) => (
+              <Grid key={page.to} sx={{ mx: 0.5 }}>
+                <NavLink
+                  to={page.to}
+                  end={page.to === "/"}
+                  style={({ isActive }) => ({
+                    color: isActive ? "#fff" : "rgba(255,255,255,0.7)",
+                    textDecoration: "none",
+                    fontWeight: 600,
+                    padding: "6px 12px",
+                  })}
+                >
+                  {page.label}
+                </NavLink>
+              </Grid>
+            ))}
             <Grid sx={{ mx: 0.5 }}>
-              <NavLink to="/" end>
-                Products
-              </NavLink>
-            </Grid>
-            <Grid sx={{ mx: 0.5 }}>
-              <NavLink to="/orders" end>
+              <NavLink to="/orders" end style={({ isActive }) => ({
+                color: isActive ? "#fff" : "rgba(255,255,255,0.7)",
+                textDecoration: "none",
+                fontWeight: 600,
+                padding: "6px 12px",
+              })}>
                 Orders
               </NavLink>
             </Grid>
@@ -163,11 +189,21 @@ function ResponsiveAppBar() {
               }}
               open={Boolean(anchorElUser)}
               onClose={handleCloseUserMenu}
-            >
+            > 
               {settings.map((setting) => (
-                <MenuItem key={setting} onClick={handleCloseUserMenu}>
+                <MenuItem
+                  key={setting.label}
+                  component={setting.to ? Link : "li"}
+                  to={setting.to || undefined}
+                  onClick={() => {
+                    if (setting.label === "Logout") {
+                      authDispatch({ type: "logout" });
+                    }
+                    handleCloseUserMenu();
+                  }}
+                >
                   <Typography sx={{ textAlign: "center" }}>
-                    {setting}
+                    {setting.label}
                   </Typography>
                 </MenuItem>
               ))}

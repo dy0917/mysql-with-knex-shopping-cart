@@ -1,8 +1,9 @@
 import { useContext, useState } from "react";
 import * as React from "react";
 import { ProductsContext } from "../contexts/ProductsContext";
-import { DataGrid, GRID_STRING_COL_DEF } from "@mui/x-data-grid";
 import { CartContext } from "../contexts/CartContext";
+import { AuthContext } from "../contexts/AuthContext";
+import { DataGrid } from "@mui/x-data-grid";
 import { Button, Container, Grid } from "@mui/material";
 import RemoveIcon from "@mui/icons-material/Remove";
 import AddIcon from "@mui/icons-material/Add";
@@ -55,6 +56,7 @@ const columns = [
 export default function Cart() {
   const { cart, groupedItem, cartDispatch } = useContext(CartContext);
   const { getProductById } = useContext(ProductsContext);
+  const { auth } = useContext(AuthContext);
   const [buttonLoading, setButtonLoading] = useState(false);
   const groupedObject = groupedItem();
 
@@ -68,9 +70,16 @@ export default function Cart() {
 
   const onCheckout = async () => {
     setButtonLoading(true);
+    console.log("Checkout clicked", auth, cart);
+    const userId = auth?.id;
+    if (!userId) {
+      console.error("Checkout failed: no logged-in user ID available");
+      setButtonLoading(false);
+      return;
+    }
 
-    const paymnent = await axios.post("http://localhost:3000/api/payments", {
-      userId: 1,
+    await axios.post("http://localhost:3000/api/payments", {
+      userId,
       products: cart,
     });
     cartDispatch({ type: "clearCart" });

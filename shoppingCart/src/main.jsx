@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import "./App.css";
 import { ProductsProvider } from "./contexts/ProductsContext.jsx";
 import App from "./App.jsx";
 import { CartProvider } from "./contexts/CartContext.jsx";

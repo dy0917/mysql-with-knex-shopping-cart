@@ -8,7 +8,6 @@ export const AuthContext = createContext();
 function reducer(state, action) {
   if (action.type === "logined") {
     if (action.payload.accessToken) {
-      console.log("asdfasdf", action.payload);
       sessionStorage.setItem("accessToken", action.payload.accessToken);
     }
     console.log("action.payload.refreshToken", action.payload.refreshToken);
