@@ -2,7 +2,7 @@ const { DataTypes, Model } = require("sequelize");
 let dbConnect = require("../db");
 const sequelizeInstance = dbConnect.Sequelize;
 class Payment extends Model {}
-//Sequelize will create this table if it doesn't exist on startup
+//Sequelize will create this table if it doesn't exist on startup adfasdf
 Payment.init(
   {
     id: {
