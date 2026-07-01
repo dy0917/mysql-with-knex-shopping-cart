@@ -5,9 +5,15 @@ require("./db");
 const userRoute = require("./routes/userRoute");
 const paymentRoute = require("./routes/paymentRoute");
 const productRoute = require("./routes/productRoute");
+const { handleStripeWebhook } = require("./controllers/paymentController");
 
 const app = express();
 app.use(cors());
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  handleStripeWebhook
+);
 app.use(express.json());
 const port = 3000;
 

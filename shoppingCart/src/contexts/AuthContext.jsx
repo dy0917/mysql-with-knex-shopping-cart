@@ -10,7 +10,6 @@ function reducer(state, action) {
     if (action.payload.accessToken) {
       sessionStorage.setItem("accessToken", action.payload.accessToken);
     }
-    console.log("action.payload.refreshToken", action.payload.refreshToken);
     if (action.payload.refreshToken)
       sessionStorage.setItem("refreshToken", action.payload.refreshToken);
     return { ...state, ...action.payload, isLogin: true };
@@ -25,13 +24,14 @@ function reducer(state, action) {
 
 export const AuthProvider = (props) => {
   const [auth, dispatch] = useReducer(reducer, { user: null, token: null });
+  console.log(auth)
 
   useEffect(() => {
     const autoLogin = async () => {
       const accessToken = sessionStorage.getItem("accessToken");
       if (accessToken) {
         const user = await getLoginedUser();
-        dispatch({ type: "logined", payload: user });
+        dispatch({ type: "logined", payload: { user } });
       }
     };
     autoLogin();

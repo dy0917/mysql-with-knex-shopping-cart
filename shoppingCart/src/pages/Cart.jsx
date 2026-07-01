@@ -54,7 +54,7 @@ const columns = [
 ];
 
 export default function Cart() {
-  const { cart, groupedItem, cartDispatch } = useContext(CartContext);
+  const { cart, groupedItem } = useContext(CartContext);
   const { getProductById } = useContext(ProductsContext);
   const { auth } = useContext(AuthContext);
   const [buttonLoading, setButtonLoading] = useState(false);
@@ -70,20 +70,33 @@ export default function Cart() {
 
   const onCheckout = async () => {
     setButtonLoading(true);
-    console.log("Checkout clicked", auth, cart);
-    const userId = auth?.id;
+    const userId = auth?.user?.id;
     if (!userId) {
       console.error("Checkout failed: no logged-in user ID available");
       setButtonLoading(false);
       return;
     }
 
-    await axios.post("http://localhost:3000/api/payments", {
-      userId,
-      products: cart,
-    });
-    cartDispatch({ type: "clearCart" });
-    setButtonLoading(false);
+    try {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
+      const response = await axios.post(`${apiBaseUrl}/api/payments/checkout`, {
+        userId,
+        products: cart,
+      });
+
+      if (response.data?.url) {
+        window.location.assign(response.data.url);
+      } else {
+        throw new Error("No checkout URL returned by Stripe.");
+      }
+    } catch (error) {
+      console.error("Checkout failed:", error);
+      alert(
+        "Checkout could not be started. Make sure your Stripe secret key is configured in the API."
+      );
+    } finally {
+      setButtonLoading(false);
+    }
   };
   return (
     <Container>
@@ -96,7 +109,7 @@ export default function Cart() {
       <Grid container>
         <Grid size={2}>Total:{total}</Grid>
         <Grid size={2} offset={"auto"}>
-          <Button loading={buttonLoading} onClick={onCheckout}>
+          <Button loading={buttonLoading} onClick={onCheckout} disabled={buttonLoading}>
             Checkout
           </Button>
         </Grid>

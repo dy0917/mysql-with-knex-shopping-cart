@@ -36,7 +36,7 @@ export default function Payments() {
   };
   useEffect(() => {
     const loadPayments = async () => {
-      const userId = auth?.id;
+      const userId = auth?.user?.id;
       if (!userId) {
         return;
       }

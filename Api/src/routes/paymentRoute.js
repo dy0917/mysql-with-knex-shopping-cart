@@ -2,8 +2,19 @@ const express = require("express");
 const router = express.Router();
 const {
   addPayment,
+  createCheckoutSession,
   getPyamentByUId,
 } = require("../controllers/paymentController");
+
+router.post("/payments/checkout", async (req, res) => {
+  try {
+    const checkoutSession = await createCheckoutSession(req.body);
+    res.send(checkoutSession);
+  } catch (err) {
+    console.log(err);
+    res.status(500).send({ result: 500, error: err.message });
+  }
+});
 
 router.get("/payments/:uid", async (req, res) => {
   try {

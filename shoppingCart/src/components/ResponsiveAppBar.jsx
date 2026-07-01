@@ -33,9 +33,13 @@ const settings = [
 function ResponsiveAppBar() {
   const [anchorElNav, setAnchorElNav] = useState();
   const { cart } = useContext(CartContext);
-  const { authDispatch } = useContext(AuthContext);
+  const { auth, authDispatch } = useContext(AuthContext);
 
   const [anchorElUser, setAnchorElUser] = useState();
+  const isLoggedIn = Boolean(auth?.isLogin || auth?.user || auth?.token);
+  const userMenuItems = isLoggedIn
+    ? settings
+    : [{ label: "Login", to: "/login" }];
 
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
@@ -162,13 +166,15 @@ function ResponsiveAppBar() {
             </Grid>
           </Box>
           <Box sx={{ flexGrow: 0 }}>
-            <IconButton sx={{ p: 0, mx: 2 }}>
-              <Link to="/cart">
-                <Badge badgeContent={cart.length} color="danger">
-                  <ShoppingCartIcon />
-                </Badge>
-              </Link>
-            </IconButton>
+            {isLoggedIn && (
+              <IconButton sx={{ p: 0, mx: 2 }}>
+                <Link to="/cart">
+                  <Badge badgeContent={cart.length} color="danger">
+                    <ShoppingCartIcon />
+                  </Badge>
+                </Link>
+              </IconButton>
+            )}
             <Tooltip title="Open settings">
               <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                 <Avatar alt="Remy Sharp" src="/static/images/avatar/2.jpg" />
@@ -189,8 +195,8 @@ function ResponsiveAppBar() {
               }}
               open={Boolean(anchorElUser)}
               onClose={handleCloseUserMenu}
-            > 
-              {settings.map((setting) => (
+            >
+              {userMenuItems.map((setting) => (
                 <MenuItem
                   key={setting.label}
                   component={setting.to ? Link : "li"}
