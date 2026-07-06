@@ -6,7 +6,7 @@ import { AuthContext } from "../contexts/AuthContext";
 import { DataGrid } from "@mui/x-data-grid";
 import { PaymentsContext } from "../contexts/PaymentsContext";
 import { Container } from "@mui/material";
-import axios from "axios";
+import { getPaymentsByUser } from "../API/PaymentAPI";
 
 function ItemCell(props) {
   const {
@@ -40,8 +40,8 @@ export default function Payments() {
       if (!userId) {
         return;
       }
-      const payments = await axios.get(`http://localhost:3000/api/payments/${userId}`);
-      paymentDispatch({ type: "setPayments", payload: payments.data });
+      const payments = await getPaymentsByUser(userId);
+      paymentDispatch({ type: "setPayments", payload: payments });
     };
     loadPayments();
   }, [auth]);
