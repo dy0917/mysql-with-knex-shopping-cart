@@ -7,7 +7,8 @@ import { DataGrid } from "@mui/x-data-grid";
 import { Button, Container, Grid } from "@mui/material";
 import RemoveIcon from "@mui/icons-material/Remove";
 import AddIcon from "@mui/icons-material/Add";
-import axios from "axios";
+import { getPaymentByUser } from "../API/PaymentAPI";
+
 
 const rows = [
   { id: 1, name: "Data Grid", description: "the Community version" },
@@ -70,6 +71,7 @@ export default function Cart() {
 
   const onCheckout = async () => {
     setButtonLoading(true);
+    conso
     const userId = auth?.user?.id;
     if (!userId) {
       console.error("Checkout failed: no logged-in user ID available");
@@ -77,15 +79,14 @@ export default function Cart() {
       return;
     }
 
-    try {
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
-      const response = await axios.post(`${apiBaseUrl}/api/payments/checkout`, {
+    try { 
+      const response = await getPaymentByUser({
         userId,
         products: cart,
       });
 
-      if (response.data?.url) {
-        window.location.assign(response.data.url);
+      if (response.url) {
+        window.location.assign(response.url);
       } else {
         throw new Error("No checkout URL returned by Stripe.");
       }
